@@ -39,6 +39,12 @@
                             <i class="admin-sidebar-item-icon bi bi-speedometer2" aria-hidden="true"></i>
                             <span>Dashboard</span>
                         </a>
+                        <a href="{{ route('home') }}" class="admin-sidebar-item" target="_blank" rel="noopener"
+                            aria-label="Site público (abre em nova guia)">
+                            <i class="admin-sidebar-item-icon bi bi-globe" aria-hidden="true"></i>
+                            <span>Site público</span>
+                            <i class="bi bi-box-arrow-up-right ms-auto flex-shrink-0" aria-hidden="true"></i>
+                        </a>
                     </div>
                 </section>
 
