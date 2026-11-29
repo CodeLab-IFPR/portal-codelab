@@ -4,12 +4,11 @@
 
     $activeGroup = match (true) {
         request()->routeIs('funcoes.*') || request()->routeIs('permissoes.*') => 'acesso',
-        request()->routeIs('noticias.*') || request()->routeIs('galeria.*') => 'conteudo',
+        request()->routeIs('admin.frase_inicio.editar', 'noticias.*', 'galeria.*') => 'conteudo',
         request()->routeIs('users.*') || request()->routeIs('parceiros.*') => 'pessoas',
         request()->routeIs('certificados.*') => 'certificados',
-        request()->routeIs('admin.frase_inicio.editar') || request()->routeIs('mensagens.*') || request()->routeIs('submissions.*') => 'site',
-        request()->routeIs('projetos.*') || request()->routeIs('tags.*') => 'projetos',
-        request()->routeIs('servicos.*') || request()->routeIs('lancamentos.*') => 'servicos_lancamentos',
+        request()->routeIs('mensagens.*', 'submissions.*') => 'demandas',
+        request()->routeIs('projetos.*', 'servicos.*', 'tags.*', 'lancamentos.*') => 'projetos',
         default => 'geral',
     };
 @endphp
@@ -66,13 +65,19 @@
                 </section>
                 @endcanany
 
-                @canany(['Criar Notícia', 'Visualizar Notícia', 'Visualizar Galeria'])
+                @canany(['Criar Frase', 'Criar Notícia', 'Visualizar Notícia', 'Visualizar Galeria'])
                 <section class="admin-sidebar-group {{ $activeGroup === 'conteudo' ? 'is-open' : '' }}" data-admin-sidebar-group>
                     <button type="button" class="admin-sidebar-group-header" data-admin-sidebar-toggle aria-expanded="{{ $activeGroup === 'conteudo' ? 'true' : 'false' }}">
-                        <span>Conteúdo</span>
+                        <span>Site e Conteúdo</span>
                         <i class="bi {{ $activeGroup === 'conteudo' ? 'bi-chevron-down' : 'bi-chevron-right' }}" aria-hidden="true"></i>
                     </button>
                     <div class="admin-sidebar-group-panel">
+                        @can('Criar Frase')
+                        <a href="{{ route('admin.frase_inicio.editar') }}" class="admin-sidebar-item {{ request()->routeIs('admin.frase_inicio.editar') ? 'active' : '' }}">
+                            <i class="admin-sidebar-item-icon bi bi-pencil-square" aria-hidden="true"></i>
+                            <span>Editar página</span>
+                        </a>
+                        @endcan
                         @can('Visualizar Notícia')
                         <a href="{{ route('noticias.index') }}" class="admin-sidebar-item {{ request()->routeIs('noticias.index') ? 'active' : '' }}">
                             <i class="admin-sidebar-item-icon bi bi-newspaper" aria-hidden="true"></i>
@@ -129,19 +134,13 @@
                 </section>
                 @endcanany
 
-                @canany(['Criar Frase', 'Visualizar Mensagem', 'Visualizar Submissão'])
-                <section class="admin-sidebar-group {{ $activeGroup === 'site' ? 'is-open' : '' }}" data-admin-sidebar-group>
-                    <button type="button" class="admin-sidebar-group-header" data-admin-sidebar-toggle aria-expanded="{{ $activeGroup === 'site' ? 'true' : 'false' }}">
-                        <span>Site e Demandas</span>
-                        <i class="bi {{ $activeGroup === 'site' ? 'bi-chevron-down' : 'bi-chevron-right' }}" aria-hidden="true"></i>
+                @canany(['Visualizar Mensagem', 'Visualizar Submissão'])
+                <section class="admin-sidebar-group {{ $activeGroup === 'demandas' ? 'is-open' : '' }}" data-admin-sidebar-group>
+                    <button type="button" class="admin-sidebar-group-header" data-admin-sidebar-toggle aria-expanded="{{ $activeGroup === 'demandas' ? 'true' : 'false' }}">
+                        <span>Demandas</span>
+                        <i class="bi {{ $activeGroup === 'demandas' ? 'bi-chevron-down' : 'bi-chevron-right' }}" aria-hidden="true"></i>
                     </button>
                     <div class="admin-sidebar-group-panel">
-                        @can('Criar Frase')
-                        <a href="{{ route('admin.frase_inicio.editar') }}" class="admin-sidebar-item {{ request()->routeIs('admin.frase_inicio.editar') ? 'active' : '' }}">
-                            <i class="admin-sidebar-item-icon bi bi-pencil-square" aria-hidden="true"></i>
-                            <span>Editar página</span>
-                        </a>
-                        @endcan
                         @can('Visualizar Mensagem')
                         <a href="{{ route('mensagens.index') }}" class="admin-sidebar-item {{ request()->routeIs('mensagens.index') ? 'active' : '' }}">
                             <i class="admin-sidebar-item-icon bi bi-envelope" aria-hidden="true"></i>
@@ -158,10 +157,10 @@
                 </section>
                 @endcanany
 
-                @canany(['Criar Projeto', 'Visualizar Projeto'])
+                @canany(['Visualizar Projeto', 'Visualizar Serviço', 'Criar Projeto', 'Visualizar Lançamento'])
                 <section class="admin-sidebar-group {{ $activeGroup === 'projetos' ? 'is-open' : '' }}" data-admin-sidebar-group>
                     <button type="button" class="admin-sidebar-group-header" data-admin-sidebar-toggle aria-expanded="{{ $activeGroup === 'projetos' ? 'true' : 'false' }}">
-                        <span>Projetos</span>
+                        <span>Projetos e Lançamentos</span>
                         <i class="bi {{ $activeGroup === 'projetos' ? 'bi-chevron-down' : 'bi-chevron-right' }}" aria-hidden="true"></i>
                     </button>
                     <div class="admin-sidebar-group-panel">
@@ -171,27 +170,16 @@
                             <span>Projetos</span>
                         </a>
                         @endcan
-                        @can('Criar Projeto')
-                        <a href="{{ route('tags.index') }}" class="admin-sidebar-item {{ request()->routeIs('tags.index') ? 'active' : '' }}">
-                            <i class="admin-sidebar-item-icon bi bi-tags" aria-hidden="true"></i>
-                            <span>Tags</span>
-                        </a>
-                        @endcan
-                    </div>
-                </section>
-                @endcanany
-
-                @canany(['Criar Serviço', 'Visualizar Serviço', 'Criar Lançamento', 'Visualizar Lançamento'])
-                <section class="admin-sidebar-group {{ $activeGroup === 'servicos_lancamentos' ? 'is-open' : '' }}" data-admin-sidebar-group>
-                    <button type="button" class="admin-sidebar-group-header" data-admin-sidebar-toggle aria-expanded="{{ $activeGroup === 'servicos_lancamentos' ? 'true' : 'false' }}">
-                        <span>Serviços e Lançamentos</span>
-                        <i class="bi {{ $activeGroup === 'servicos_lancamentos' ? 'bi-chevron-down' : 'bi-chevron-right' }}" aria-hidden="true"></i>
-                    </button>
-                    <div class="admin-sidebar-group-panel">
                         @can('Visualizar Serviço')
                         <a href="{{ route('servicos.index') }}" class="admin-sidebar-item {{ request()->routeIs('servicos.index') ? 'active' : '' }}">
                             <i class="admin-sidebar-item-icon bi bi-list-check" aria-hidden="true"></i>
                             <span>Serviços</span>
+                        </a>
+                        @endcan
+                        @can('Criar Projeto')
+                        <a href="{{ route('tags.index') }}" class="admin-sidebar-item {{ request()->routeIs('tags.index') ? 'active' : '' }}">
+                            <i class="admin-sidebar-item-icon bi bi-tags" aria-hidden="true"></i>
+                            <span>Tags</span>
                         </a>
                         @endcan
                         @can('Visualizar Lançamento')
