@@ -11,9 +11,21 @@ use ReCaptcha\ReCaptcha;
 
 class ContactController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $mensagens = Contact::paginate(10);
+        $search = trim($request->string('search')->toString());
+        $query = Contact::query();
+
+        if ($search !== '') {
+            $query->where(function ($query) use ($search) {
+                $query->where('subject', 'like', "%{$search}%")
+                    ->orWhere('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $mensagens = $query->orderBy('id')->paginate(10)->withQueryString();
+
         return view('mensagens.index', compact('mensagens'));
     }
 

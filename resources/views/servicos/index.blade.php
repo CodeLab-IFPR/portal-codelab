@@ -1,67 +1,52 @@
 @extends('layouts.admin')
 
-@section('title')
-Serviços
+@section('title', 'Serviços')
+
+@section('breadcrumb')
+    <x-admin.breadcrumb :items="[
+        ['label' => 'Início', 'url' => route('admin')],
+        ['label' => 'Serviços'],
+    ]" />
 @endsection
 
 @section('content')
-<div class="app-content-header">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-sm-6">
-                <h3 class="mb-0">Serviços</h3>
-            </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-end">
-                    <li class="breadcrumb-item"><a href="{{ route('admin') }}">Home</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Serviços</li>
-                </ol>
-            </div>
+<div class="admin-ui-page admin-ui-page-fluid">
+    <div class="admin-ui-intro">
+        <div class="admin-ui-intro-copy">
+            <h1 class="admin-ui-title">Serviços</h1>
         </div>
+        @can('Criar Serviço')
+            <a href="{{ route('servicos.create') }}" class="admin-ui-btn admin-ui-btn-primary" aria-label="Novo serviço">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span class="admin-ui-mobile-hide">Novo serviço</span>
+            </a>
+        @endcan
     </div>
-</div>
-<div class="container d-flex justify-content-center">
-    <div class="w-75">
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
 
-        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
-            <a class="btn btn-outline-success btn-sm" href="{{ route('servicos.create') }}"> <i class="fa fa-plus"></i> Novo serviço</a>
-        </div>
-        <br>
-        <div id="servicos-table-container">
-            @include('servicos.table', ['servicos' => $servicos])
-        </div>
+    <hr class="admin-ui-divider">
+
+    @if (session('success'))
+        <div class="alert alert-success" role="status">{{ session('success') }}</div>
+    @endif
+
+    <div class="admin-ui-searchbar">
+        <x-admin.search :action="route('servicos.index')" label="Buscar serviços" />
     </div>
+
+    <div class="admin-ui-table-card admin-ui-card">
+        @include('servicos.table')
+    </div>
+
+    <x-admin.paginator :paginator="$servicos" />
 </div>
 
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar Exclusão</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p>Tem certeza de que deseja excluir este serviço? Esta ação não pode ser desfeita.</p>
-                <div id="servico-info">
-                    <p><strong>Descrição:</strong> <span id="servico-descricao"></span></p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <form id="deleteForm" method="POST" style="display: none;">
-                    @csrf
-                    @method('DELETE')
-                </form>
-                <button type="button" id="confirmDeleteButton" class="btn btn-danger">Excluir</button>
-            </div>
+@can('Deletar Serviço')
+<x-admin.delete-modal>
+        <p>Tem certeza de que deseja excluir este serviço? Esta ação não pode ser desfeita.</p>
+        <div id="servico-info" class="admin-ui-delete-modal-details">
+            <p><strong>Descrição:</strong> <span id="servico-descricao"></span></p>
         </div>
-    </div>
-</div>
+</x-admin.delete-modal>
 
 <script>
     $(document).ready(function () {
@@ -79,7 +64,7 @@ Serviços
             $('#servico-descricao').text(descricao);
 
             $('#confirmDeleteButton').data('url', url);
-            $('#confirmDeleteModal').modal('show');
+            $('#confirmDeleteModal').modal('show', this);
         });
 
         $('#confirmDeleteButton').on('click', function () {
@@ -88,12 +73,7 @@ Serviços
                 url: url,
                 method: 'DELETE',
                 success: function (response) {
-                    if (response.table) {
-                        $('#servicos-table-container').html(response.table);
-                        $('#confirmDeleteModal').modal('hide');
-                    } else {
-                        location.reload();
-                    }
+                    window.location.assign(@json($servicos->count() === 1 ? ($servicos->previousPageUrl() ?? request()->fullUrl()) : request()->fullUrl()));
                 },
                 error: function (xhr) {
                     console.log(xhr.responseText);
@@ -103,4 +83,5 @@ Serviços
         });
     });
 </script>
+@endcan
 @endsection

@@ -1,64 +1,76 @@
-<table class="table table-bordered">
+<table class="table admin-ui-table" id="projetos-table" style="min-width: 0;">
     <thead>
         <tr>
-            <th class="col-3">Nome</th>
-            <th class="col-4">Descrição</th>
-            <th class="col-2">Status</th>
-            <th class="col-2">Tags</th>
-            <th>Ação</th>
+            <th scope="col">Nome</th>
+            <th scope="col">Descrição</th>
+            <th scope="col">Status</th>
+            <th scope="col">Tags</th>
+            <th scope="col" class="admin-ui-actions-cell">Ações</th>
         </tr>
     </thead>
     <tbody>
-        @forelse($projetos as $projeto)
+        @forelse ($projetos as $projeto)
             <tr>
-                <td>{{ $projeto->nome }}</td>
-                <td>{{ $projeto->descricao ?? 'Sem descrição' }}</td>
-                <td>
-                    <span class="badge {{ $projeto->status == 'concluido' ? 'bg-success' : 'bg-warning' }}">
-                        {{ ucfirst($projeto->status) }}
-                    </span>
-                </td>
-                <td>
-                    @if($projeto->tags->isNotEmpty())
-                        {{ $projeto->tags->pluck('name')->join(', ') }}
+                <td><p class="admin-ui-media-title mb-0 text-break">{{ $projeto->nome }}</p></td>
+                <td class="text-break">
+                    @if (\Illuminate\Support\Str::length($projeto->descricao ?? '') > 80)
+                        <details>
+                            <summary class="admin-ui-link d-flex align-items-start gap-2">
+                                <i class="bi bi-chevron-expand" aria-hidden="true"></i>
+                                <span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;">
+                                    {{ \Illuminate\Support\Str::limit($projeto->descricao, 80) }}
+                                </span>
+                            </summary>
+                            <div class="mt-2">{{ $projeto->descricao }}</div>
+                        </details>
                     @else
-                        <span class="text-muted fst-italic">Sem tags</span>
+                        {{ $projeto->descricao ?? 'Sem descrição' }}
                     @endif
                 </td>
                 <td>
-                    <div class="dropdown text-center"></div>
-                        <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fa fa-cog"></i>
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                    <span class="admin-ui-badge {{ $projeto->status === 'concluido' ? 'admin-ui-badge-success' : 'text-bg-warning' }}">
+                        {{ $projeto->status === 'concluido' ? 'Concluído' : 'Em aberto' }}
+                    </span>
+                </td>
+                <td>
+                    <div class="admin-ui-role-list">
+                        @forelse ($projeto->tags as $tag)
+                            <span class="admin-ui-badge admin-ui-badge-primary text-break text-wrap">{{ $tag->name }}</span>
+                        @empty
+                            <span class="admin-ui-meta">Sem tags</span>
+                        @endforelse
+                    </div>
+                </td>
+                <td class="admin-ui-actions-cell">
+                    <div class="dropdown">
+                            <button class="admin-ui-dropdown-toggle" type="button" id="row-actions-{{ $projeto->id }}"
+                            data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ações">
+                            <i class="bi bi-sliders2" aria-hidden="true"></i>
+                            </button>
+                        <ul class="dropdown-menu dropdown-menu-end admin-ui-actions-menu" aria-labelledby="row-actions-{{ $projeto->id }}">
+                        @can('Editar Projeto')
                             <li>
-                                @can('Editar Projeto')
-                                <a class="dropdown-item d-flex align-items-center" href="{{ route('projetos.edit', $projeto->id) }}"><i class="bi bi-pencil-square text-warning me-2"></i> Editar</a></li>
-                                @endcan
-                            <li>
-                                <form action="{{ route('projetos.destroy', $projeto->id) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    @can('Deletar Projeto')
-                                    <button type="submit" class="dropdown-item d-flex align-items-center btn-delete"
-                                        data-url="{{ route('projetos.destroy', $projeto->id) }}"
-                                        data-nome="{{ $projeto->nome }}"
-                                        data-descricao="{{ $projeto->descricao }}">
-                                        <i class="bi bi-trash text-danger me-2"></i> Deletar
-                                    </button>
-                                    @endcan
-                                </form>
+                                <a class="dropdown-item d-flex align-items-center" href="{{ route('projetos.edit', $projeto->id) }}">
+                                    <i class="bi bi-pencil-square admin-ui-action-icon-primary me-2" aria-hidden="true"></i> Editar
+                                </a>
                             </li>
+                        @endcan
+                        @can('Deletar Projeto')
+                            <li>
+                                <button type="button" class="dropdown-item d-flex align-items-center btn-delete" data-url="{{ route('projetos.destroy', $projeto->id) }}"
+                                    data-nome="{{ $projeto->nome }}" data-descricao="{{ $projeto->descricao }}">
+                                    <i class="bi bi-trash admin-ui-action-icon-danger me-2" aria-hidden="true"></i> Excluir
+                                </button>
+                            </li>
+                        @endcan
                         </ul>
                     </div>
                 </td>
             </tr>
         @empty
             <tr>
-                <td colspan="4" class="text-center">Não há projetos 😢</td>
+                <td colspan="5" class="admin-ui-table-empty">{{ filled(request('search')) ? 'Nenhum resultado encontrado.' : 'Não há projetos cadastrados.' }}</td>
             </tr>
         @endforelse
     </tbody>
 </table>
-
-{!! $projetos->withQueryString()->links('pagination::bootstrap-5') !!}

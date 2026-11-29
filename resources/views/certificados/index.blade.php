@@ -25,48 +25,23 @@
     @endif
 
     <div class="admin-ui-searchbar">
-        <form id="search-form" class="admin-ui-search-form" method="GET" action="{{ route('certificados.index') }}">
-            <input id="search-input" class="admin-ui-search-input" type="search" name="search"
-                placeholder="Buscar certificados" aria-label="Buscar certificados" value="{{ request('search') }}">
-            <button class="admin-ui-btn admin-ui-btn-secondary" type="submit" aria-label="Buscar">
-                <i class="bi bi-search" aria-hidden="true"></i>
-            </button>
-        </form>
+        <x-admin.search :action="route('certificados.index')" label="Buscar certificados" />
     </div>
     <div id="certificados-table-container">
         @include('certificados.table', ['certificados' => $certificados])
     </div>
 </div>
 
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar Exclusão</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p>Tem certeza de que deseja excluir este certificado? Esta ação não pode ser desfeita.</p>
-                <div id="certificado-info">
-                    <p><strong>Nome:</strong> <span id="certificado-nome"></span></p>
-                    <p><strong>Descrição:</strong> <span id="certificado-descricao"></span></p>
-                    <p><strong>Horas:</strong> <span id="certificado-horas"></span></p>
-                    <p><strong>Data:</strong> <span id="certificado-data"></span></p>
-                    <p><strong>Token:</strong> <span id="certificado-token"></span></p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <form id="deleteForm" method="POST" style="display: none;">
-                    @csrf
-                    @method('DELETE')
-                </form>
-                <button type="button" id="confirmDeleteButton" class="btn btn-danger">Excluir</button>
-            </div>
+<x-admin.delete-modal>
+        <p>Tem certeza de que deseja excluir este certificado? Esta ação não pode ser desfeita.</p>
+        <div id="certificado-info" class="admin-ui-delete-modal-details">
+            <p><strong>Nome:</strong> <span id="certificado-nome"></span></p>
+            <p><strong>Descrição:</strong> <span id="certificado-descricao"></span></p>
+            <p><strong>Horas:</strong> <span id="certificado-horas"></span></p>
+            <p><strong>Data:</strong> <span id="certificado-data"></span></p>
+            <p><strong>Token:</strong> <span id="certificado-token"></span></p>
         </div>
-    </div>
-</div>
+</x-admin.delete-modal>
 
 <script>
     $(document).ready(function () {
@@ -74,23 +49,6 @@
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             }
-        });
-
-        $('#search-form').on('submit', function (e) {
-            e.preventDefault();
-            var query = $('input[name="search"]').val();
-            $.ajax({
-                url: "{{ route('certificados.index') }}",
-                type: 'GET',
-                data: { search: query },
-                success: function (response) {
-                    $('#certificados-table-container').html(response.table);
-                },
-                error: function (xhr) {
-                    console.log(xhr.responseText);
-                    alert('Ocorreu um erro ao tentar buscar os certificados.');
-                }
-            });
         });
 
         $('body').on('click', '.btn-delete', function (e) {
@@ -109,7 +67,7 @@
             $('#certificado-token').text(token);
 
             $('#confirmDeleteButton').data('url', url);
-            $('#confirmDeleteModal').modal('show');
+            $('#confirmDeleteModal').modal('show', this);
         });
 
         $('#confirmDeleteButton').on('click', function () {
@@ -117,9 +75,8 @@
             $.ajax({
                 url: url,
                 method: 'DELETE',
-                success: function (response) {
-                    $('#certificados-table-container').html(response.table);
-                    $('#confirmDeleteModal').modal('hide');
+                success: function () {
+                    window.location.assign(@json($certificados->count() === 1 ? ($certificados->previousPageUrl() ?? request()->fullUrl()) : request()->fullUrl()));
                 },
                 error: function (xhr) {
                     console.log(xhr.responseText);

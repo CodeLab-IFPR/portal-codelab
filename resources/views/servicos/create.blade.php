@@ -1,40 +1,48 @@
 @extends('layouts.admin')
 
-@section('title')
-    Serviço - Criar
+@section('title', 'Novo serviço')
+
+@section('breadcrumb')
+    <x-admin.breadcrumb :items="[
+        ['label' => 'Início', 'url' => route('admin')],
+        ['label' => 'Serviços', 'url' => route('servicos.index')],
+        ['label' => 'Novo serviço'],
+    ]" />
 @endsection
 
 @section('content')
-<div class="app-content-header">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-sm-6">
-                <h3 class="mb-0">Serviço - Cadastro</h3>
-            </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-end">
-                    <li class="breadcrumb-item"><a href="{{ route('admin') }}">Home</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">
-                    Serviço - Cadastro
-                    </li>
-                </ol>
+<div class="admin-ui-page admin-ui-page-narrow">
+    <div class="admin-ui-intro">
+        <div class="admin-ui-intro-copy">
+            <h1 class="admin-ui-title">Novo serviço</h1>
+        </div>
+        <a href="{{ route('servicos.index') }}" class="admin-ui-btn admin-ui-btn-secondary" aria-label="Voltar">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span class="admin-ui-mobile-hide">Voltar</span>
+        </a>
+    </div>
+
+    <hr class="admin-ui-divider">
+
+    <form action="{{ route('servicos.store') }}" method="POST">
+        @csrf
+
+        <div class="admin-ui-card admin-ui-card-form admin-ui-grid">
+            <div class="admin-ui-field">
+                <label for="descricao" class="admin-ui-label">Descrição</label>
+                <input type="text" name="descricao" id="descricao" class="admin-ui-input @error('descricao') is-invalid @enderror" placeholder="Digite a descrição do serviço..." value="{{ old('descricao') }}" required>
+                @error('descricao')
+                    <div class="admin-ui-error">{{ $message }}</div>
+                @enderror
             </div>
         </div>
-    </div>
+
+        <div class="admin-ui-actions">
+            <a href="{{ route('servicos.index') }}" class="admin-ui-btn admin-ui-btn-secondary">Voltar</a>
+            <button type="submit" class="admin-ui-btn admin-ui-btn-primary">
+                <i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> Salvar
+            </button>
+        </div>
+    </form>
 </div>
-    <div class="container d-flex justify-content-center align-items-center">
-        <div class="w-50">
-            <form action="{{ route('servicos.store') }}" method="POST">
-                @csrf
-                <div class="form-group">
-                    <label for="descricao"><strong>Descrição:</strong></label>
-                    <input type="text" name="descricao" id="descricao" class="form-control" required>
-                </div>
-                <div class="form-group mt-4 d-flex justify-content-between">
-                <a href="{{ url()->previous() }}" class="btn btn-outline-danger">Voltar</a>
-                <button type="submit" class="btn btn-outline-success">Salvar</button>
-            </div>
-            </form>
-        </div>
-    </div>
 @endsection
