@@ -1,69 +1,50 @@
 @extends('layouts.admin')
 
-@section('title')
-    Projetos
+@section('title', 'Projetos')
+
+@section('breadcrumb')
+    <x-admin.breadcrumb :items="[
+        ['label' => 'Início', 'url' => route('admin')],
+        ['label' => 'Projetos'],
+    ]" />
 @endsection
 
-
 @section('content')
-<div class="app-content-header">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-sm-6">
-                <h3 class="mb-0">Projetos</h3>
-            </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-end">
-                    <li class="breadcrumb-item"><a href="{{ route('admin') }}">Home</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Projetos</li>
-                </ol>
-            </div>
+<div class="admin-ui-page admin-ui-page-fluid">
+    <div class="admin-ui-intro">
+        <div class="admin-ui-intro-copy">
+            <h1 class="admin-ui-title">Projetos</h1>
         </div>
+        <a href="{{ route('projetos.create') }}" class="admin-ui-btn admin-ui-btn-primary" aria-label="Novo projeto">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span class="admin-ui-mobile-hide">Novo projeto</span>
+        </a>
     </div>
-</div>
-<div class="container d-flex justify-content-center">
-    <div class="w-75">
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
 
-        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
-            <a class="btn btn-outline-success btn-sm" href="{{ route('projetos.create') }}"> <i class="fa fa-plus"></i> Novo projeto</a>
-        </div>
-        
-        <div id="projetos-table-container">
-            @include('projetos.table', ['projetos' => $projetos])
-        </div>
+    <hr class="admin-ui-divider">
+
+    @if (session('success'))
+        <div class="alert alert-success" role="status">{{ session('success') }}</div>
+    @endif
+
+    <div class="admin-ui-searchbar">
+        <x-admin.search :action="route('projetos.index')" label="Buscar projetos" />
     </div>
+
+    <div class="admin-ui-table-card admin-ui-card" role="region" aria-label="Projetos cadastrados" tabindex="0">
+        @include('projetos.table')
+    </div>
+
+    <x-admin.paginator :paginator="$projetos" />
 </div>
 
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar Exclusão</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p>Tem certeza de que deseja excluir este projeto? Esta ação não pode ser desfeita.</p>
-                <div id="projeto-info">
-                    <p><strong>Nome:</strong> <span id="projeto-nome"></span></p>
-                    <p><strong>Descrição:</strong> <span id="projeto-descricao"></span></p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <form id="deleteForm" method="POST" style="display: none;">
-                    @csrf
-                    @method('DELETE')
-                </form>
-                <button type="button" id="confirmDeleteButton" class="btn btn-danger">Excluir</button>
-            </div>
+<x-admin.delete-modal>
+        <p>Tem certeza de que deseja excluir este projeto? Esta ação não pode ser desfeita.</p>
+        <div id="projeto-info" class="admin-ui-delete-modal-details">
+            <p><strong>Nome:</strong> <span id="projeto-nome"></span></p>
+            <p><strong>Descrição:</strong> <span id="projeto-descricao"></span></p>
         </div>
-    </div>
-</div>
+</x-admin.delete-modal>
 
 <script>
     $(document).ready(function () {
@@ -83,7 +64,7 @@
             $('#projeto-descricao').text(descricao);
 
             $('#confirmDeleteButton').data('url', url);
-            $('#confirmDeleteModal').modal('show');
+            $('#confirmDeleteModal').modal('show', this);
         });
 
         $('#confirmDeleteButton').on('click', function () {
@@ -92,12 +73,7 @@
                 url: url,
                 method: 'DELETE',
                 success: function (response) {
-                    if (response.table) {
-                        $('#projetos-table-container').html(response.table);
-                        $('#confirmDeleteModal').modal('hide');
-                    } else {
-                        location.reload();
-                    }
+                    window.location.assign(@json($projetos->count() === 1 ? ($projetos->previousPageUrl() ?? request()->fullUrl()) : request()->fullUrl()));
                 },
                 error: function (xhr) {
                     console.log(xhr.responseText);

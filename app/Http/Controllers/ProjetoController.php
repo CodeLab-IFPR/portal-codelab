@@ -21,9 +21,18 @@ class ProjetoController extends Controller implements HasMiddleware
             new Middleware('permission:Deletar Projeto', only: ['destroy']),
         ];
     }
-    public function index(): View
+    public function index(Request $request): View
     {
-        $projetos = Projeto::paginate(10);
+        $search = trim($request->string('search')->toString());
+        $query = Projeto::query();
+        $query->with('tags');
+
+        if ($search !== '') {
+            $query->where('nome', 'like', "%{$search}%");
+        }
+
+        $projetos = $query->orderBy('id')->paginate(10)->withQueryString();
+
         return view('projetos.index', compact('projetos'));
     }
 
