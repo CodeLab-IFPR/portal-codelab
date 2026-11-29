@@ -15,10 +15,12 @@
         <div class="admin-ui-intro-copy">
             <h1 class="admin-ui-title">Projetos</h1>
         </div>
-        <a href="{{ route('projetos.create') }}" class="admin-ui-btn admin-ui-btn-primary" aria-label="Novo projeto">
-            <i class="bi bi-plus-lg" aria-hidden="true"></i>
-            <span class="admin-ui-mobile-hide">Novo projeto</span>
-        </a>
+        @can('Criar Projeto')
+            <a href="{{ route('projetos.create') }}" class="admin-ui-btn admin-ui-btn-primary" aria-label="Novo projeto">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span class="admin-ui-mobile-hide">Novo projeto</span>
+            </a>
+        @endcan
     </div>
 
     <hr class="admin-ui-divider">
@@ -38,6 +40,7 @@
     <x-admin.paginator :paginator="$projetos" />
 </div>
 
+@can('Deletar Projeto')
 <x-admin.delete-modal>
         <p>Tem certeza de que deseja excluir este projeto? Esta ação não pode ser desfeita.</p>
         <div id="projeto-info" class="admin-ui-delete-modal-details">
@@ -83,4 +86,5 @@
         });
     });
 </script>
+@endcan
 @endsection
