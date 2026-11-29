@@ -13,11 +13,12 @@
     $completedProjects = $projectCounts->get('concluido', 0);
     $activeMembers = \App\Models\User::query()->where('ativo', true)->count();
 
+    $isAdmin = $user->hasRole('Admin');
     $canViewEntries = $user->can('Visualizar Lançamento');
     $entriesByService = $canViewEntries
         ? \App\Models\LancamentoServico::query()
             ->join('servicos', 'servicos.id', '=', 'lancamento_servicos.servico_id')
-            ->when(!$user->hasRole('Admin'), fn ($query) => $query->where('lancamento_servicos.user_id', $user->id))
+            ->when(!$isAdmin, fn ($query) => $query->where('lancamento_servicos.user_id', $user->id))
             ->select('servicos.descricao as label')
             ->selectRaw('COUNT(*) as total')
             ->groupBy('servicos.id', 'servicos.descricao')
@@ -25,13 +26,14 @@
             ->orderBy('servicos.id')
             ->get()
         : collect();
-    $totalEntries = $entriesByService->sum('total');
+    $totalEntries = \App\Models\LancamentoServico::count();
+    $chartEntriesTotal = $entriesByService->sum('total');
     $serviceColors = ['#21457b', '#3b82f6', '#14b86e', '#8159c7', '#d18b25', '#1595a6', '#cc5779', '#637997'];
 
     $metrics = [
         ['icon' => 'bi-folder2-open', 'total' => $totalProjects, 'label' => 'Projetos'],
         ['icon' => 'bi-people', 'total' => $activeMembers, 'label' => 'Membros ativos'],
-        ['icon' => 'bi-calendar-event', 'total' => $canViewEntries ? $totalEntries : null, 'label' => 'Lançamentos'],
+        ['icon' => 'bi-rocket-takeoff', 'total' => $totalEntries, 'label' => 'Lançamentos'],
     ];
     $charts = [
         [
@@ -43,8 +45,9 @@
             ],
         ],
         [
-            'id' => 'entries-by-service', 'type' => 'donut', 'title' => 'Lançamentos por serviço',
-            'total' => $totalEntries, 'empty' => $canViewEntries ? 'Nenhum lançamento registrado.' : 'Sem acesso aos lançamentos.',
+            'id' => 'entries-by-service', 'type' => 'donut',
+            'title' => $isAdmin ? 'Lançamentos por serviço' : 'Meus lançamentos por serviço',
+            'total' => $chartEntriesTotal, 'empty' => $canViewEntries ? 'Nenhum lançamento registrado.' : 'Sem acesso aos lançamentos.',
             'series' => $entriesByService->map(fn ($service, $index) => [
                 'label' => $service->label,
                 'total' => $service->total,
@@ -100,7 +103,7 @@
     </div>
 </div>
 
-@if ($totalProjects || $totalEntries)
+@if ($totalProjects || $chartEntriesTotal)
     <script defer src="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.min.js"
         integrity="sha256-+vh8GkaU7C9/wbSLIcwq82tQ2wTf44aOHA8HlBMwRI8=" crossorigin="anonymous"></script>
     <script>
