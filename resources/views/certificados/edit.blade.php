@@ -45,7 +45,7 @@
                 </div>
                 <div class="admin-ui-field">
                     <label for="editar-certificado-data" class="admin-ui-label">Data *</label>
-                    <input type="date" class="admin-ui-input @error('data') is-invalid @enderror"
+                    <input type="date" data-admin-date class="admin-ui-input @error('data') is-invalid @enderror"
                         id="editar-certificado-data" name="data" value="{{ old('data', $certificado->data) }}" required
                         @error('data') aria-invalid="true" aria-describedby="editar-certificado-data-error" @enderror>
                     @error('data')
@@ -71,6 +71,7 @@
         </div>
     </form>
 </div>
+<x-admin.date-picker />
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         if (!$.fn.select2) return;

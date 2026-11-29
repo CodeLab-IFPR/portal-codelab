@@ -55,7 +55,7 @@
                     </div>
                     <div class="admin-ui-field">
                         <label for="{{ $inputId }}-data" class="admin-ui-label">Data *</label>
-                        <input type="date" class="admin-ui-input @error($prefix.'.data') is-invalid @enderror"
+                        <input type="date" data-admin-date class="admin-ui-input @error($prefix.'.data') is-invalid @enderror"
                             id="{{ $inputId }}-data" name="{{ $inputName }}[data]" value="{{ $data['data'] ?? '' }}" required
                             @error($prefix.'.data') aria-invalid="true" aria-describedby="{{ $inputId }}-data-error" @enderror>
                         @error($prefix.'.data')
@@ -85,6 +85,7 @@
         </div>
     </form>
 </div>
+<x-admin.date-picker />
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         if (!$.fn.select2) return;
