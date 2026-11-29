@@ -21,10 +21,17 @@ class ServicoController extends Controller implements HasMiddleware
         ];
         
     }
-    public function index()
+    public function index(Request $request)
     {
-        $servicos = Servico::all();
-        $servicos = Servico::paginate(10);
+        $search = trim($request->string('search')->toString());
+        $query = Servico::query();
+
+        if ($search !== '') {
+            $query->where('descricao', 'like', "%{$search}%");
+        }
+
+        $servicos = $query->orderBy('id')->paginate(10)->withQueryString();
+
         return view('servicos.index', compact('servicos'));
     }
 
