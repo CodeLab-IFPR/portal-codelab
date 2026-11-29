@@ -1,74 +1,73 @@
 @extends('layouts.admin')
 
-@section('title')
-Tags - Criar
+@section('title', 'Nova tag')
+
+@section('breadcrumb')
+    <x-admin.breadcrumb :items="[
+        ['label' => 'Início', 'url' => route('admin')],
+        ['label' => 'Tags', 'url' => route('tags.index')],
+        ['label' => 'Nova tag'],
+    ]" />
 @endsection
 
 @section('content')
-<div class="app-content-header">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-sm-6">
-                <h3 class="mb-0">Adicionar Tags</h3>
-                <p>Pressione enter para adicionar mais tags</p>
-            </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-end">
-                    <li class="breadcrumb-item"><a href="{{ route('admin') }}">Home</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Adicionar Tags</li>
-                </ol>
-            </div>
+<div class="admin-ui-page admin-ui-page-narrow">
+    <div class="admin-ui-intro">
+        <div class="admin-ui-intro-copy">
+            <h1 class="admin-ui-title">Nova tag</h1>
         </div>
+        <a href="{{ route('tags.index') }}" class="admin-ui-btn admin-ui-btn-secondary" aria-label="Voltar">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span class="admin-ui-mobile-hide">Voltar</span>
+        </a>
     </div>
-</div>
-<div class="container d-flex justify-content-center">
-    <div class="card-body" style="max-width: 600px;">
-        <form action="{{ route('tags.store') }}" method="POST">
-            @csrf
 
-            <div id="tags-container">
-                <div class="mb-3">
-                    <label for="inputTag1" class="form-label"><strong>Tags:</strong></label>
-                    <input type="text" name="tags[]" class="form-control" id="inputTag1" placeholder="Digite uma tag...">
-                </div>
-            </div>
+    <hr class="admin-ui-divider">
 
-            <div class="d-flex justify-content-between">
-                <a href="{{ route('tags.index') }}" class="btn btn-outline-danger">Voltar</a>
-                <button type="submit" class="btn btn-outline-success">Salvar</button>
+    <form action="{{ route('tags.store') }}" method="POST">
+        @csrf
+
+        <div class="admin-ui-card admin-ui-card-form admin-ui-grid">
+            <div id="tags-container" class="admin-ui-grid">
+                @foreach (old('tags', ['']) ?: [''] as $index => $tag)
+                    <div class="admin-ui-field">
+                        <label for="inputTag{{ $index }}" class="admin-ui-label {{ $loop->first ? '' : 'visually-hidden' }}">Tag</label>
+                        <input type="text" name="tags[]" class="admin-ui-input @error('tags.'.$index) is-invalid @enderror" id="inputTag{{ $index }}" placeholder="Digite uma tag..." value="{{ $tag }}" aria-describedby="tag-keyboard-help">
+                        @error('tags.'.$index)
+                            <div class="admin-ui-error">{{ $message }}</div>
+                        @enderror
+                    </div>
+                @endforeach
             </div>
-        </form>
-    </div>
+            <p id="tag-keyboard-help" class="admin-ui-helper">Pressione Enter para adicionar outra tag.</p>
+            @error('tags')
+                <div class="admin-ui-error">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="admin-ui-actions">
+            <a href="{{ route('tags.index') }}" class="admin-ui-btn admin-ui-btn-secondary">Voltar</a>
+            <button type="submit" class="admin-ui-btn admin-ui-btn-primary">
+                <i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> Salvar
+            </button>
+        </div>
+    </form>
 </div>
+
+
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const tagsContainer = document.getElementById('tags-container');
+    document.getElementById('tags-container').addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' || event.isComposing) return;
+        event.preventDefault();
 
-        tagsContainer.addEventListener('keydown', function(event) {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-
-                const inputs = tagsContainer.querySelectorAll('input');
-                inputs.forEach(input => {
-                    if (input.value.trim() === '') {
-                        input.parentElement.remove();
-                    }
-                });
-
-                const newTagInput = document.createElement('div');
-                newTagInput.classList.add('mb-3');
-                newTagInput.innerHTML = `
-                    <input type="text" name="tags[]" class="form-control" placeholder="Digite uma tag...">
-                `;
-
-                tagsContainer.appendChild(newTagInput);
-
-                // Move focus to the newly created input field
-                const newInput = newTagInput.querySelector('input');
-                newInput.focus();
-            }
+        const container = event.currentTarget;
+        container.querySelectorAll('input').forEach((input) => {
+            if (input.value.trim() === '') input.parentElement.remove();
         });
+
+        container.insertAdjacentHTML('beforeend', '<div class="admin-ui-field"><input type="text" name="tags[]" class="admin-ui-input" placeholder="Digite uma tag..." aria-label="Tag" aria-describedby="tag-keyboard-help"></div>');
+        container.lastElementChild.querySelector('input').focus();
     });
 </script>
 @endsection

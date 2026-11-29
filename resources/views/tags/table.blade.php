@@ -1,33 +1,31 @@
-<table class="table table-bordered">
+<table class="table admin-ui-table" id="tags-table" style="min-width: 0;">
     <thead>
         <tr>
-            <th class="col-3">Tag</th>
-            <th class="col-2">Ação</th>
+            <th scope="col">Tag</th>
+            <th scope="col" class="admin-ui-actions-cell">Ações</th>
         </tr>
     </thead>
     <tbody>
-        @forelse($tags as $tag)
+        @forelse ($tags as $tag)
             <tr>
-                <td>{{ $tag->name }}</td>
-                <td>
-                    <div class="dropdown text-center">
-                        <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fa fa-cog"></i>
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                <td><p class="admin-ui-media-title mb-0 text-break">{{ $tag->name }}</p></td>
+                <td class="admin-ui-actions-cell">
+                    <div class="dropdown">
+                            <button class="admin-ui-dropdown-toggle" type="button" id="row-actions-{{ $tag->id }}"
+                            data-bs-toggle="dropdown" aria-expanded="false" aria-label="Ações">
+                            <i class="bi bi-sliders2" aria-hidden="true"></i>
+                            </button>
+                        <ul class="dropdown-menu dropdown-menu-end admin-ui-actions-menu" aria-labelledby="row-actions-{{ $tag->id }}">
                             <li>
-                                <a class="dropdown-item d-flex align-items-center" href="{{ route('tags.edit', $tag->id) }}">
-                                    <i class="bi bi-pencil-square text-warning me-2"></i> Editar
-                                </a>
+                            <a class="dropdown-item d-flex align-items-center" href="{{ route('tags.edit', $tag->id) }}">
+                                <i class="bi bi-pencil-square admin-ui-action-icon-primary me-2" aria-hidden="true"></i> Editar
+                            </a>
                             </li>
                             <li>
-                                <form action="{{ route('tags.destroy', $tag->id) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="button" class="dropdown-item d-flex align-items-center btn-delete" data-url="{{ route('tags.destroy', $tag->id) }}" data-name="{{ $tag->name }}">
-                                        <i class="bi bi-trash text-danger me-2"></i> Deletar
-                                    </button>
-                                </form>
+                            <button type="button" class="dropdown-item d-flex align-items-center btn-delete" data-url="{{ route('tags.destroy', $tag->id) }}"
+                                data-name="{{ $tag->name }}">
+                                <i class="bi bi-trash admin-ui-action-icon-danger me-2" aria-hidden="true"></i> Excluir
+                            </button>
                             </li>
                         </ul>
                     </div>
@@ -35,7 +33,7 @@
             </tr>
         @empty
             <tr>
-                <td colspan="2" class="text-center">Não há tags 😢</td>
+                <td colspan="2" class="admin-ui-table-empty">{{ filled(request('search')) ? 'Nenhum resultado encontrado.' : 'Não há tags cadastradas.' }}</td>
             </tr>
         @endforelse
     </tbody>
