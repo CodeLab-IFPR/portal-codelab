@@ -61,33 +61,15 @@ Galeria
     </div>
 </div>
 
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar exclusão</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p>Tem certeza de que deseja excluir esta mídia? Esta ação não pode ser desfeita.</p>
-                <div id="midia-info">
-                    <p><strong>Título:</strong> <span id="midia-titulo"></span></p>
-                    <div class="admin-ui-thumbnail admin-ui-thumbnail-modal">
-                        <img id="midia-imagem" src="" alt="Preview da mídia">
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <form id="deleteForm" method="POST" class="d-none">
-                    @csrf
-                    @method('DELETE')
-                </form>
-                <button type="button" id="confirmDeleteButton" class="btn btn-danger">Excluir</button>
+<x-admin.delete-modal>
+        <p>Tem certeza de que deseja excluir esta mídia? Esta ação não pode ser desfeita.</p>
+        <div id="midia-info" class="admin-ui-delete-modal-details">
+            <p><strong>Título:</strong> <span id="midia-titulo"></span></p>
+            <div class="admin-ui-thumbnail admin-ui-thumbnail-modal">
+                <img id="midia-imagem" src="" alt="Preview da mídia">
             </div>
         </div>
-    </div>
-</div>
+</x-admin.delete-modal>
 
 <script>
     $(document).ready(function () {
@@ -103,7 +85,7 @@ Galeria
             $('#midia-titulo').text($(this).data('titulo'));
             $('#midia-imagem').attr('src', $(this).data('preview'));
             $('#confirmDeleteButton').data('url', $(this).data('url'));
-            $('#confirmDeleteModal').modal('show');
+            $('#confirmDeleteModal').modal('show', this);
         });
 
         $('#confirmDeleteButton').on('click', function () {

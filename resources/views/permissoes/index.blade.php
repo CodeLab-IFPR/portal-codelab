@@ -80,14 +80,12 @@ Permissões
                                     </li>
                                     <li>
                                         @can('Deletar Permissão')
-                                        <form action="{{ route('permissoes.destroy', $permissao->id) }}" method="POST">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="dropdown-item d-flex align-items-center"
-                                                onclick="return confirm('Tem certeza que deseja deletar esta permissão?')">
-                                                <i class="bi bi-trash admin-ui-action-icon-danger me-2"></i> Deletar
-                                            </button>
-                                        </form>
+                                        <button type="button" class="dropdown-item d-flex align-items-center"
+                                            data-bs-toggle="modal" data-bs-target="#confirmDeletePermissionModal"
+                                            data-url="{{ route('permissoes.destroy', $permissao->id) }}"
+                                            data-name="{{ $permissao->name }}">
+                                            <i class="bi bi-trash admin-ui-action-icon-danger me-2"></i> Deletar
+                                        </button>
                                         @endcan
                                     </li>
                                 </ul>
@@ -107,4 +105,10 @@ Permissões
         <x-admin.paginator :paginator="$permissoes" />
     </div>
 </div>
+@can('Deletar Permissão')
+    <x-admin.delete-modal id="confirmDeletePermissionModal" :submit-form="true">
+        <p>Tem certeza de que deseja excluir a permissão <strong data-delete-name class="text-break"></strong>?</p>
+        <p class="mb-0">Esta ação não pode ser desfeita.</p>
+    </x-admin.delete-modal>
+@endcan
 @endsection

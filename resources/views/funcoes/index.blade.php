@@ -120,33 +120,9 @@
 @endforeach
 
 @can('Deletar Função')
-    <div class="modal fade" id="confirmDeleteRoleModal" tabindex="-1" aria-labelledby="confirmDeleteRoleTitle" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title fs-5" id="confirmDeleteRoleTitle">Confirmar exclusão</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Tem certeza de que deseja excluir a função <strong id="delete-role-name" class="text-break"></strong>?</p>
-                    <p class="mb-0">Esta ação não pode ser desfeita.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="admin-ui-btn admin-ui-btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <form id="delete-role-form" method="POST">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger">Excluir</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-    <script>
-        document.getElementById('confirmDeleteRoleModal').addEventListener('show.bs.modal', function (event) {
-            document.getElementById('delete-role-name').textContent = event.relatedTarget.dataset.name;
-            document.getElementById('delete-role-form').action = event.relatedTarget.dataset.url;
-        });
-    </script>
+    <x-admin.delete-modal id="confirmDeleteRoleModal" :submit-form="true">
+        <p>Tem certeza de que deseja excluir a função <strong data-delete-name class="text-break"></strong>?</p>
+        <p class="mb-0">Esta ação não pode ser desfeita.</p>
+    </x-admin.delete-modal>
 @endcan
 @endsection
