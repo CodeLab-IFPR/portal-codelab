@@ -243,5 +243,6 @@
     </div>
     @vite('resources/js/vendor.bundle.js')
     @vite('resources/js/theme.bundle.js')
+    @include('layouts.partials.select-labels')
 </body>
 </html>

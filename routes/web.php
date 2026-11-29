@@ -15,6 +15,7 @@ use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\CertificadoController;
 use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Admin\FraseInicioController;
+use App\Http\Controllers\Admin\QuickAccessMenuController;
 use App\Http\Controllers\LancamentoServicoController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 
@@ -75,6 +76,8 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->group(function () {
     Route::get('/', function () {
         return view('admin.index');
     })->name('admin');
+
+    Route::put('/acesso-rapido', [QuickAccessMenuController::class, 'update'])->name('admin.quick-access.update');
 
     // Rotas da galeria (admin)
     Route::group(['prefix' => 'galeria'], function () {

@@ -43,12 +43,7 @@ Membros
     @endif
 
     <div class="admin-ui-searchbar">
-        <form id="search-form" class="admin-ui-search-form" method="GET" action="{{ route('users.index') }}">
-            <input id="search-input" class="admin-ui-search-input" type="search" name="search" placeholder="Buscar membros" aria-label="Buscar membros">
-            <button class="admin-ui-btn admin-ui-btn-secondary" type="submit">
-                <i class="bi bi-search"></i>
-            </button>
-        </form>
+        <x-admin.search :action="route('users.index')" label="Buscar membros" />
     </div>
 
     <div class="admin-ui-table-card admin-ui-card">
@@ -58,79 +53,26 @@ Membros
     </div>
 
     <div id="users-pagination-container">
-        <x-admin.paginator :paginator="$users" />
+        <x-admin.paginator :paginator="$users->withQueryString()" />
     </div>
 </div>
 
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar Exclusão</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p>Tem certeza de que deseja excluir este user? Esta ação não pode ser desfeita.</p>
-                <div id="user-info">
-                    <img id="user-imagem" src="" alt="Imagem do User" width="100px">
-                    <p><strong>Name:</strong> <span id="user-name"></span></p>
-                    <p><strong>Cpf:</strong> <span id="user-cpf"></span></p>
-                    <p><strong>Cargo:</strong> <span id="user-cargo"></span></p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <form id="deleteForm" method="POST" style="display: none;">
-                    @csrf
-                    @method('DELETE')
-                </form>
-                <button type="button" id="confirmDeleteButton" class="btn btn-danger">Excluir</button>
-            </div>
+<x-admin.delete-modal>
+        <p>Tem certeza de que deseja excluir este user? Esta ação não pode ser desfeita.</p>
+        <div id="user-info" class="admin-ui-delete-modal-details">
+            <img id="user-imagem" src="" alt="Imagem do User" width="100px">
+            <p><strong>Name:</strong> <span id="user-name"></span></p>
+            <p><strong>Cpf:</strong> <span id="user-cpf"></span></p>
+            <p><strong>Cargo:</strong> <span id="user-cargo"></span></p>
         </div>
-    </div>
-</div>
+</x-admin.delete-modal>
 
 <script>
     $(document).ready(function () {
-        const updateUsersList = function (url, query) {
-            $.ajax({
-                url: url,
-                type: 'GET',
-                data: query,
-                success: function (response) {
-                    $('#users-table-container').html(response.table);
-                    $('#users-pagination-container').html(response.pagination);
-                },
-                error: function (xhr) {
-                    console.log(xhr.responseText);
-                    alert('Ocorreu um erro ao atualizar os membros.');
-                }
-            });
-        };
-
         $.ajaxSetup({
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             }
-        });
-
-        $('#search-form').on('submit', function (e) {
-            e.preventDefault();
-            var query = $('#search-input').val();
-            updateUsersList("{{ route('users.index') }}", { search: query });
-        });
-
-        $('body').on('click', '.admin-ui-pagination a', function (e) {
-            e.preventDefault();
-
-            if ($(this).attr('aria-disabled') === 'true') {
-                return;
-            }
-
-            var url = $(this).attr('href');
-            var query = { search: $('#search-input').val() };
-
-            updateUsersList(url, query);
         });
 
         $('body').on('click', '.btn-delete', function (e) {
@@ -149,7 +91,7 @@ Membros
             $('#user-imagem').attr('alt', alt);
 
             $('#confirmDeleteButton').data('url', url);
-            $('#confirmDeleteModal').modal('show');
+            $('#confirmDeleteModal').modal('show', this);
         });
 
         $('#confirmDeleteButton').on('click', function () {
@@ -157,14 +99,8 @@ Membros
             $.ajax({
                 url: url,
                 method: 'DELETE',
-                success: function (response) {
-                    if (response.table) {
-                        $('#users-table-container').html(response.table);
-                        $('#users-pagination-container').html(response.pagination);
-                        $('#confirmDeleteModal').modal('hide');
-                    } else {
-                        location.reload();
-                    }
+                success: function () {
+                    window.location.assign(@json($users->count() === 1 ? ($users->previousPageUrl() ?? request()->fullUrl()) : request()->fullUrl()));
                 },
                 error: function (xhr) {
                     console.log(xhr.responseText);

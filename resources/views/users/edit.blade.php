@@ -154,7 +154,7 @@ Membros - Edição
                         </label>
                         <input type="file" name="imagem" class="admin-ui-file-native @error('imagem') is-invalid @enderror image" id="inputImagem">
                     </div>
-                    @if($user->imagem && !old('cropped_image'))
+                    @if($user->imagem)
                         <p class="admin-ui-file-current">Imagem atual</p>
                         <div class="admin-ui-avatar-lg">
                             <img src="/imagens/users/{{ $user->imagem }}" alt="{{ $user->alt }}">

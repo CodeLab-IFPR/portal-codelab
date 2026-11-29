@@ -6,6 +6,7 @@ use App\Models\Parceiro;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use App\Providers\ImageUploader;
 use Illuminate\Support\Facades\File;
@@ -24,18 +25,19 @@ class ParceiroController extends Controller implements HasMiddleware
         ];
         
     }
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $parceirosQuery = Parceiro::latest();
     
-        if ($request->search) {
-            $parceirosQuery->where(function ($query) use ($request) {
-                $query->where('nome', 'like', "%{$request->search}%")
-                      ->orWhere('email', 'like', "%{$request->search}%");
+        $search = $request->string('search')->trim()->toString();
+        if ($search !== '') {
+            $parceirosQuery->where(function ($query) use ($search) {
+                $query->where('nome', 'like', "%{$search}%")
+                      ->orWhere('email', 'like', "%{$search}%");
             });
         }
     
-        $parceiros = $parceirosQuery->paginate(5);
+        $parceiros = $parceirosQuery->paginate(5)->withQueryString();
     
         if (request()->ajax()) {
             return response()->json([

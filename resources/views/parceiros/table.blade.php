@@ -62,7 +62,7 @@
             </tr>
         @empty
             <tr>
-                <td colspan="4" class="admin-ui-table-empty">Não há parceiros cadastrados.</td>
+                <td colspan="4" class="admin-ui-table-empty">{{ filled(request('search')) ? 'Nenhum parceiro encontrado.' : 'Não há parceiros cadastrados.' }}</td>
             </tr>
         @endforelse
     </tbody>

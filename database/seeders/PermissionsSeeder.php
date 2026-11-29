@@ -100,8 +100,8 @@ class PermissionsSeeder extends Seeder
                 'Visualizar Lançamento', 
                 'Criar Lançamento', 
                 'Editar Lançamento', 
-                'Visualizar Projeto', 
-                'Visualizar Serviço'
+                'Visualizar Projeto',
+                'Visualizar Serviço',
             ],
             'Admin' => $permissions
         ];

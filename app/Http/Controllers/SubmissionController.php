@@ -87,9 +87,21 @@ class SubmissionController extends Controller implements HasMiddleware
         return redirect()->back()->with('success', 'Submissão enviada com sucesso!');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $submissions = Submission::paginate(10);
+        $search = trim($request->string('search')->toString());
+        $query = Submission::query();
+
+        if ($search !== '') {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('demand_description', 'like', "%{$search}%");
+            });
+        }
+
+        $submissions = $query->orderBy('id')->paginate(10)->withQueryString();
+
         return view('submissions.index', compact('submissions'));
     }
 

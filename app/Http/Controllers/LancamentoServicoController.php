@@ -54,7 +54,7 @@ class LancamentoServicoController extends Controller implements HasMiddleware
         }
 
         $pageSize = $request->get('page_size', 10);
-        $lancamentos = $filtro->orderBy($order, $direction)->paginate($pageSize);
+        $lancamentos = $filtro->orderBy($order, $direction)->paginate($pageSize)->withQueryString();
         
         $horasTotais = $this->calcularTotalHoras($request);
         
@@ -179,8 +179,11 @@ class LancamentoServicoController extends Controller implements HasMiddleware
                 $filtro->where('certificado_gerado', $request->certificado_status);
             }
 
-            $pageSize = $request->get('page_size', 1);
-            $lancamentos = $filtro->orderBy($order, $direction)->paginate($pageSize);
+            $pageSize = $request->get('page_size', 10);
+            $lancamentos = $filtro->orderBy($order, $direction)
+                ->paginate($pageSize)
+                ->withPath(route('lancamentos.index'))
+                ->withQueryString();
 
             if (request()->ajax()) {
                 $horasTotais = $this->calcularTotalHoras($request);

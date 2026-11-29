@@ -7,9 +7,17 @@ use Illuminate\Http\Request;
 
 class TagController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $tags = Tag::all();
+        $search = trim($request->string('search')->toString());
+        $query = Tag::query();
+
+        if ($search !== '') {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        $tags = $query->orderBy('id')->paginate(10)->withQueryString();
+
         return view('tags.index', compact('tags'));
     }
 
@@ -49,6 +57,12 @@ class TagController extends Controller
     public function destroy(Tag $tag)
     {
         $tag->delete();
+
+        if (request()->ajax()) {
+            session()->flash('success', 'Tag removida!');
+
+            return response()->json(['success' => 'Tag removida!']);
+        }
 
         return redirect()->route('tags.index')->with('success', 'Tag removida!');
     }

@@ -301,6 +301,39 @@ if (!isset($lastSubmissionTime)) {
             </script>
             <script>
                 document.addEventListener('DOMContentLoaded', function () {
+                    document.querySelectorAll('.admin-ui-delete-modal').forEach((modal) => {
+                        let returnFocus;
+                        modal.addEventListener('show.bs.modal', (event) => {
+                            const trigger = event.relatedTarget;
+                            const toggleId = trigger?.closest('.dropdown-menu')?.getAttribute('aria-labelledby');
+                            returnFocus = (toggleId && document.getElementById(toggleId)) || trigger;
+                            const form = modal.querySelector('[data-delete-form]');
+                            if (!form) return;
+                            if (!trigger?.dataset.url) {
+                                event.preventDefault();
+                                return;
+                            }
+                            form.action = trigger.dataset.url;
+                            modal.querySelector('[data-delete-name]').textContent = trigger.dataset.name;
+                        });
+                        modal.addEventListener('shown.bs.modal', () => modal.querySelector('[data-delete-cancel]').focus());
+                        modal.addEventListener('hidden.bs.modal', () => returnFocus?.focus());
+                    });
+
+                    document.querySelectorAll('.admin-ui-search-form').forEach((form) => {
+                        const input = form.querySelector('input[name="search"]');
+                        const submit = form.querySelector('button[type="submit"]');
+                        if (!input || !submit) return;
+
+                        const update = () => { submit.hidden = input.value.trim() === ''; };
+                        input.addEventListener('input', update);
+                        window.addEventListener('pageshow', update);
+                        form.addEventListener('submit', (event) => {
+                            if (input.value.trim() === '') event.preventDefault();
+                        });
+                        update();
+                    });
+
                     document.querySelectorAll('.admin-ui-file-native').forEach((input) => {
                         const fileName = input.closest('.admin-ui-file-control')?.querySelector('[data-admin-file-name]');
 
@@ -487,6 +520,7 @@ if (!isset($lastSubmissionTime)) {
             }
         });
     </script>
+    @include('layouts.partials.select-labels')
 </body>
 
 </html>

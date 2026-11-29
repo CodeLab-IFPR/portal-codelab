@@ -1,62 +1,49 @@
 @extends('layouts.admin')
 
-<!-- Título -->
-@section('title')
-Visualizar Mensagem
+@section('title', 'Visualizar contato')
+
+@section('breadcrumb')
+    <x-admin.breadcrumb :items="[
+        ['label' => 'Início', 'url' => route('admin')],
+        ['label' => 'Contato', 'url' => route('mensagens.index')],
+        ['label' => 'Visualizar contato'],
+    ]" />
 @endsection
-<!-- Título -->
 
 @section('content')
-<div class="app-content-header">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-sm-6">
-                <h3 class="mb-0">Visualizar Mensagem</h3>
-            </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-end">
-                    <li class="breadcrumb-item"><a href="{{ route('admin') }}">Home</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('mensagens.index') }}">Mensagens de Contato</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Visualizar Mensagem</li>
-                </ol>
-            </div>
+<div class="admin-ui-page admin-ui-page-narrow">
+    <div class="admin-ui-intro">
+        <div class="admin-ui-intro-copy">
+            <h1 class="admin-ui-title">Visualizar contato</h1>
         </div>
+        <a href="{{ route('mensagens.index') }}" class="admin-ui-btn admin-ui-btn-secondary" aria-label="Voltar">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span class="admin-ui-mobile-hide">Voltar</span>
+        </a>
     </div>
-</div>
-<div class="container mt-4">
-    <div class="card">
-        <div class="card-header">
-            <h4 class="mb-0">{{ $mensagem->name }}</h4>
+
+    <div class="admin-ui-card admin-ui-detail-card">
+        <div class="admin-ui-detail-head">
+            <div class="admin-ui-media-copy">
+                <h2 class="admin-ui-card-title mb-0 text-break">{{ $mensagem->name ?: 'Não informado' }}</h2>
+                <p class="admin-ui-subtitle text-break">{{ $mensagem->email ?: 'Não informado' }}</p>
+            </div>
+            <x-admin.reading-badge :read="$mensagem->read" class="ms-auto flex-shrink-0" />
         </div>
-        <div class="card-body">
-            @if(!empty($mensagem->subject))
-                <div class="form-group">
-                    <strong>Assunto:</strong>
-                    <p>{{ $mensagem->subject }}</p>
-                </div>
-            @endif
-            <div class="form-group">
-                <strong>Nome:</strong>
-                <p>{{ $mensagem->name }}</p>
+
+        <div class="admin-ui-detail-grid">
+            <div class="admin-ui-detail-item admin-ui-detail-full">
+                <strong>Mensagem</strong>
+                <p class="admin-ui-detail-text">{{ $mensagem->message ?: 'Não informado' }}</p>
             </div>
-            <div class="form-group">
-                <strong>Email:</strong>
-                <p>{{ $mensagem->email }}</p>
-            </div>
-            <div class="form-group">
-                <strong>Mensagem:</strong>
-                <p>{{ $mensagem->message }}</p>
-            </div>
-            <div class="form-group">
-                <strong>Status:</strong>
-                <p>{{ $mensagem->read ? 'Lida' : 'Não Lida' }}</p>
-            </div>
-            <div class="form-group">
-                <strong>Anexos:</strong>
-                @if($mensagem->attachments)
-                    <ul>
-                        @foreach(json_decode($mensagem->attachments) as $attachment)
-                            <li><a href="{{ asset($attachment) }}" target="_blank">{{ basename($attachment) }}</a></li>
+            <div class="admin-ui-detail-item admin-ui-detail-full">
+                <strong>Anexos</strong>
+                @if ($attachments = json_decode($mensagem->attachments ?? '[]', true))
+                    <ul class="mb-0 ps-3">
+                        @foreach ($attachments as $attachment)
+                            <li class="text-break">
+                                <a href="{{ asset($attachment) }}" class="admin-ui-link" target="_blank" rel="noopener">{{ basename($attachment) }}</a>
+                            </li>
                         @endforeach
                     </ul>
                 @else
