@@ -1,26 +1,30 @@
 @extends('layouts.admin')
 
-@section('title')
-Lançamentos
+@section('title', 'Lançamentos')
+
+@section('breadcrumb')
+    <x-admin.breadcrumb :items="[
+        ['label' => 'Início', 'url' => route('admin')],
+        ['label' => 'Lançamentos'],
+    ]" />
 @endsection
 
 @section('content')
-<div class="app-content-header">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-sm-6">
-                <h3 class="mb-0">Lançamentos</h3>
-            </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-end">
-                    <li class="breadcrumb-item"><a href="{{ route('admin') }}">Home</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Lançamentos</li>
-                </ol>
-            </div>
-        </div>
-    </div>
-</div>
 <div class="admin-ui-page admin-ui-page-fluid">
+    <div class="admin-ui-intro">
+        <div class="admin-ui-intro-copy">
+            <h1 class="admin-ui-title">Lançamentos</h1>
+        </div>
+        @can('Criar Lançamento')
+            <a href="{{ route('lancamentos.create') }}" class="admin-ui-btn admin-ui-btn-primary" aria-label="Novo lançamento">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span class="admin-ui-mobile-hide">Novo lançamento</span>
+            </a>
+        @endcan
+    </div>
+
+    <hr class="admin-ui-divider">
+
     @if(session('success'))
         <div id="alert" class="alert alert-success alert-dismissible fade show" role="alert">
             <div class="alert-content">
@@ -32,180 +36,147 @@ Lançamentos
         </div>
     @endif
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-                @can('Criar Projeto')
-                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#filtrosModal">
-                    <i class="fas fa-filter me-2"></i>Filtros
+    @if (auth()->user()->can('Criar Projeto') || request()->hasAny(['user_id', 'data_inicio', 'data_fim', 'certificado_status']))
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            @can('Criar Projeto')
+                <button type="button" class="admin-ui-btn admin-ui-btn-secondary" data-bs-toggle="modal" data-bs-target="#filtrosModal">
+                    <i class="bi bi-funnel" aria-hidden="true"></i> Filtros
                 </button>
-                @endcan
-
-                @if(request()->hasAny(['user_id', 'data_inicio', 'data_fim', 'certificado_status']))
-                    <a href="{{ route('lancamentos.index') }}" class="btn btn-outline-secondary ms-2">
-                        <i class="fas fa-times me-1"></i>Limpar Filtros
-                    </a>
-                @endif
-            </div>
-
-            <a href="{{ route('lancamentos.create') }}" class="btn btn-outline-success">
-                <i class="fas fa-plus me-2"></i>Novo lançamento
-            </a>
+            @endcan
+            @if (request()->hasAny(['user_id', 'data_inicio', 'data_fim', 'certificado_status']))
+                <a href="{{ route('lancamentos.index') }}" class="admin-ui-btn admin-ui-btn-secondary">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i> Limpar filtros
+                </a>
+            @endif
         </div>
+    @endif
 
-        <form method="POST" action="{{ route('lancamentos.generateCertificates') }}">
-            @csrf
-            <div id="lancamentos-table-container">
-                @include('lancamentos.table', ['lancamentos' => $lancamentos])
+    <form method="POST" action="{{ route('lancamentos.generateCertificates') }}">
+        @csrf
+        <div id="lancamentos-table-container">
+            @include('lancamentos.table', ['lancamentos' => $lancamentos])
+        </div>
+        <div id="lancamentos-pagination-container">
+            <x-admin.paginator :paginator="$lancamentos" />
+        </div>
+        @hasrole('Admin')
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-3">
+            <div>
+                <button type="submit" class="admin-ui-btn admin-ui-btn-primary">Gerar certificados</button>
             </div>
-            <div id="lancamentos-pagination-container">
-                <x-admin.paginator :paginator="$lancamentos" />
-            </div>
-            @hasrole('Admin')
-            <div class="d-flex justify-content-between align-items-center mt-3">
-                <div>
-                    <button type="submit" class="btn btn-outline-success">Gerar Certificados</button>
-                </div>
-                <div class="d-flex align-items-center">
-                    <label class="me-2 mb-0">Paginação:</label>
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="paginationSwitch" 
-                        {{ request('page_size') != 10000 ? 'checked' : '' }}
-                        onchange="togglePagination(this)">
-                    </div>
-                </div>
-            </div>
-            @endhasrole
-        </form>
+            <label class="admin-ui-switch" for="paginationSwitch">
+                Paginação
+                <input type="checkbox" role="switch" id="paginationSwitch"
+                    @checked(request('page_size') != 10000) onchange="togglePagination(this)">
+            </label>
+        </div>
+        @endhasrole
+    </form>
 </div>
 
 @can('Criar Projeto')
-<div class="modal fade" id="filtrosModal" tabindex="-1" aria-labelledby="filtrosModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
+<div class="modal fade admin-ui-filter-modal" id="filtrosModal" tabindex="-1" aria-labelledby="filtrosModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content" method="GET" action="{{ route('lancamentos.index') }}" id="filtros-form">
             <div class="modal-header">
-                <h5 class="modal-title" id="filtrosModalLabel">
-                    <i class="fas fa-filter me-2"></i>Filtros de Lançamentos
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <span class="admin-ui-filter-modal-icon" aria-hidden="true"><i class="bi bi-funnel"></i></span>
+                <h2 class="modal-title" id="filtrosModalLabel">Filtros de Lançamentos</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
-            <form method="GET" action="{{ route('lancamentos.index') }}" id="filtros-form">
-                <div class="modal-body">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="user_id" class="form-label">
-                                Aluno
-                            </label>
-                            <select name="user_id" id="user_id" class="form-select">
-                                <option value="">Todos os alunos</option>
-                                @foreach($users as $user)
-                                    <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
-                                        {{ $user->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="certificado_status" class="form-label">
-                                Status do Certificado
-                            </label>
-                            <select name="certificado_status" id="certificado_status" class="form-select">
-                                <option value="">Todos</option>
-                                <option value="1" {{ request('certificado_status') === '1' ? 'selected' : '' }}>Gerado</option>
-                                <option value="0" {{ request('certificado_status') === '0' ? 'selected' : '' }}>Pendente</option>
-                            </select>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="data_inicio" class="form-label">
-                                Data de início
-                            </label>
-                            <input type="date" name="data_inicio" id="data_inicio" class="form-control" 
-                                   value="{{ request('data_inicio') }}">
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="data_fim" class="form-label">
-                                Data final
-                            </label>
-                            <input type="date" name="data_fim" id="data_fim" class="form-control" 
-                                   value="{{ request('data_fim') }}">
-                        </div>
+            <div class="modal-body">
+                <div class="admin-ui-grid admin-ui-grid-2 admin-ui-lancamento-fields">
+                    <div class="admin-ui-field">
+                        <label for="user_id" class="admin-ui-label">
+                            Aluno
+                        </label>
+                        <select name="user_id" id="user_id" class="form-select admin-ui-input" data-lancamento-select>
+                            <option value="">Todos os alunos</option>
+                            @foreach($users as $user)
+                                <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
+                                    {{ $user->name }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
-                    <input type="hidden" name="order" value="{{ request('order', 'created_at') }}">
-                    <input type="hidden" name="direction" value="{{ request('direction', 'desc') }}">
+                    <div class="admin-ui-field">
+                        <label for="certificado_status" class="admin-ui-label">
+                            Status do Certificado
+                        </label>
+                        <select name="certificado_status" id="certificado_status" class="form-select admin-ui-input" data-lancamento-select>
+                            <option value="">Todos</option>
+                            <option value="1" {{ request('certificado_status') === '1' ? 'selected' : '' }}>Gerado</option>
+                            <option value="0" {{ request('certificado_status') === '0' ? 'selected' : '' }}>Pendente</option>
+                        </select>
+                    </div>
+
+                    <div class="admin-ui-field">
+                        <label for="data_inicio" class="admin-ui-label">
+                            Data de início
+                        </label>
+                        <input type="date" name="data_inicio" id="data_inicio" class="admin-ui-input" data-admin-date
+                               value="{{ request('data_inicio') }}">
+                    </div>
+
+                    <div class="admin-ui-field">
+                        <label for="data_fim" class="admin-ui-label">
+                            Data final
+                        </label>
+                        <input type="date" name="data_fim" id="data_fim" class="admin-ui-input" data-admin-date data-admin-date-start="data_inicio"
+                               value="{{ request('data_fim') }}">
+                    </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        <i class="fas fa-times me-1"></i>Cancelar
-                    </button>
-                    <a href="{{ route('lancamentos.index') }}" class="btn btn-outline-danger">
-                        <i class="fas fa-trash me-1"></i>Limpar Filtros
-                    </a>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-search me-1"></i>Aplicar Filtros
-                    </button>
-                </div>
-            </form>
-        </div>
+                <input type="hidden" name="order" value="{{ request('order', 'created_at') }}">
+                <input type="hidden" name="direction" value="{{ request('direction', 'desc') }}">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="admin-ui-btn admin-ui-btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <a href="{{ route('lancamentos.index') }}" class="admin-ui-btn admin-ui-btn-secondary">Limpar filtros</a>
+                <button type="submit" class="admin-ui-btn admin-ui-btn-primary" form="filtros-form">
+                    <i class="bi bi-funnel" aria-hidden="true"></i> Aplicar filtros
+                </button>
+            </div>
+        </form>
     </div>
 </div>
+@include('lancamentos.select-script')
+<x-admin.date-picker />
 @endcan
 
 <!-- Modal de Confirmação de Exclusão -->
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar Exclusão</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p>Tem certeza de que deseja excluir este lançamento? Esta ação não pode ser desfeita.</p>
-                <div id="lancamento-info">
-                    <p><strong>Projeto:</strong> <span id="lancamento-projeto"></span></p>
-                    <p><strong>Serviço:</strong> <span id="lancamento-servico"></span></p>
-                    <p><strong>Nome:</strong> <span id="lancamento-nome"></span></p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <form id="deleteForm" method="POST" style="display: none;">
-                    @csrf
-                    @method('DELETE')
-                </form>
-                <button type="button" id="confirmDeleteButton" class="btn btn-danger">Excluir</button>
-            </div>
+<x-admin.delete-modal>
+        <p>Tem certeza de que deseja excluir este lançamento? Esta ação não pode ser desfeita.</p>
+        <div id="lancamento-info" class="admin-ui-delete-modal-details">
+            <p><strong>Projeto:</strong> <span id="lancamento-projeto"></span></p>
+            <p><strong>Serviço:</strong> <span id="lancamento-servico"></span></p>
+            <p><strong>Nome:</strong> <span id="lancamento-nome"></span></p>
         </div>
-    </div>
-</div>
+</x-admin.delete-modal>
 
 <script>
-    document.getElementById('select-all').onclick = function () {
-        var checkboxes = document.getElementsByName('lancamentos[]');
-        for (var checkbox of checkboxes) {
-            if (!checkbox.disabled) {
-                checkbox.checked = this.checked;
-            }
-        }
-    }
-
     $(document).ready(function () {
+        const table = $('#lancamentos-table-container');
+        const rowSelection = 'input[name="lancamentos[]"]:enabled';
+
+        const syncSelection = () => {
+            const rows = table.find(rowSelection);
+            const checkedCount = rows.filter(':checked').length;
+            table.find('#select-all')
+                .prop('checked', checkedCount > 0 && checkedCount === rows.length)
+                .prop('indeterminate', checkedCount > 0 && checkedCount < rows.length);
+        };
+
+        table.on('change', '#select-all', function () {
+            table.find(rowSelection).prop('checked', this.checked);
+            syncSelection();
+        });
+        table.on('change', rowSelection, syncSelection);
+        window.addEventListener('pageshow', syncSelection);
+        syncSelection();
+
         $.ajaxSetup({
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            }
-        });
-
-        $('#data_inicio, #data_fim').on('change', function() {
-            var dataInicio = $('#data_inicio').val();
-            var dataFim = $('#data_fim').val();
-            
-            if (dataInicio && dataFim && dataInicio > dataFim) {
-                alert('A data de início não pode ser posterior à data fim.');
-                $(this).val('');
-                return false;
             }
         });
 
@@ -225,7 +196,7 @@ Lançamentos
             $('#lancamento-nome').text(nome);
 
             $('#confirmDeleteButton').data('url', url);
-            $('#confirmDeleteModal').modal('show');
+            $('#confirmDeleteModal').modal('show', this);
         });
 
         $('#confirmDeleteButton').on('click', function () {
@@ -243,7 +214,8 @@ Lançamentos
                 method: 'DELETE',
                 success: function (response) {
                     if (response.table) {
-                        $('#lancamentos-table-container').html(response.table);
+                        table.html(response.table);
+                        syncSelection();
                         $('#lancamentos-pagination-container').html(response.pagination);
                         $('#confirmDeleteModal').modal('hide');
                     } else {
@@ -273,43 +245,4 @@ Lançamentos
     }
 </script>
 
-<style>
-.badge {
-    font-size: 0.75rem;
-}
-
-.btn {
-    transition: all 0.2s ease-in-out;
-}
-
-.btn:hover {
-    transform: translateY(-1px);
-}
-
-.modal-header {
-    background-color: #f8f9fa;
-    border-bottom: 1px solid #dee2e6;
-}
-
-.form-label {
-    font-weight: 600;
-    color: #495057;
-}
-
-.badge.bg-danger {
-    animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-    0% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.1);
-    }
-    100% {
-        transform: scale(1);
-    }
-}
-</style>
 @endsection
